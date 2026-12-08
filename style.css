@@ -1,653 +1,527 @@
 /* =========================================================
-   Kriishiv Bajaj - Resume website
-   Mid-term assignment, Website Development (IIMBx)
-
-   Contents
-   1. Colour palette and fonts (CSS variables)
-   2. Element selectors  (body, h1, h2, a ...)
-   3. Layout helpers     (.container, .section-grid, flexbox)
-   4. Navigation bar     (flexbox + position: sticky, links between pages)
-   5. Hero               (#hero, position: absolute monogram)
-   6. Sections           (.section, .entry, .skill-groups)
-   7. Contact and footer (#contact, footer)
-   8. Smaller screens    (media queries)
+   CSS Variables: Consistent Color Palette & Typography
    ========================================================= */
+:root {
+  --color-navy: #0f172a;
+  --color-navy-light: #1e293b;
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #334155;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
 
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
-/* ---------- 1. Colour palette and fonts ---------- */
-/* The same six colours are used on every page:
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
 
-   #123524  forest green   hero, banners, contact page, headings
-   #2f6b4f  leaf green     links, dates, small details
-   #f5b301  marigold       buttons, initials tile, highlights
-   #f2f5ee  pale paper     page background
-   #e4ebdf  mist           tinted sections
-   #1c2a22  ink            body text
-
-   Fonts (loaded from Google Fonts in each HTML file):
-   "Bricolage Grotesque" for headings, "Instrument Sans" for body text. */
-
-
-/* ---------- 2. Element selectors ---------- */
+/* =========================================================
+   Element Selectors & Base Reset
+   ========================================================= */
 * {
-  box-sizing: border-box;   /* padding is counted inside the width */
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;  /* "Back to top" glides instead of jumping */
+  scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
-  background-color: #f2f5ee;
-  color: #1c2a22;
-  font-family: "Instrument Sans", "Segoe UI", Arial, sans-serif;
-  font-size: 18px;
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
   line-height: 1.65;
+  font-size: 16px;
 }
 
 h1, h2, h3 {
-  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  color: #123524;
-  line-height: 1.1;
-  margin: 0;
-}
-
-h2 {
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-h3 {
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-
-p {
-  margin: 0 0 1rem 0;
-}
-
-ul {
-  margin: 0;
-  padding-left: 1.2rem;
+  font-family: var(--font-heading);
+  color: var(--color-navy);
+  line-height: 1.25;
 }
 
 a {
-  color: #2f6b4f;
-  text-underline-offset: 4px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-a:hover {
-  color: #123524;
+ul {
+  list-style: none;
 }
 
-/* Keyboard users get a clear outline on whatever is focused */
-a:focus-visible {
-  outline: 3px solid #f5b301;
-  outline-offset: 3px;
+footer {
+  background-color: var(--color-navy);
+  color: #cbd5e1;
+  padding: 28px 0;
+  font-size: 0.92rem;
 }
 
-
-/* ---------- 3. Layout helpers ---------- */
+/* =========================================================
+   Layout Utility Classes
+   ========================================================= */
 .container {
-  max-width: 1100px;
-  margin: 0 auto;          /* centres the block */
-  padding: 0 28px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-/* Every content section: title on the left, content on the right */
-.section-grid {
-  display: flex;
-  gap: 48px;
-  align-items: flex-start;
+.section {
+  padding: 72px 0;
 }
 
-/* The section title has a fixed width and stays in view while you scroll */
-.section-grid h2 {
-  width: 240px;
-  flex-shrink: 0;          /* never squeezed narrower than 240px */
+.section-alt {
+  background-color: #f1f5f9;
+}
+
+.section-heading {
+  margin-bottom: 32px;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.section-heading h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* =========================================================
+   ID Selector: Sticky Navigation Bar (Positioning + Flexbox)
+   ========================================================= */
+#navbar {
   position: sticky;
-  top: 96px;
-}
-
-.section-body {
-  flex: 1;                 /* takes the rest of the row */
-  max-width: 680px;        /* keeps lines a comfortable length to read */
-}
-
-
-/* ---------- 4. Navigation bar ---------- */
-#site-header {
-  position: sticky;        /* stays at the top while scrolling */
   top: 0;
-  z-index: 10;             /* sits above the rest of the page */
-  background-color: #f2f5ee;
-  border-bottom: 1px solid #e4ebdf;
+  z-index: 1000;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.navbar {
-  display: flex;                    /* name on the left, links on the right */
+.nav-content {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 68px;
+  height: 70px;
 }
 
-.brand {
-  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  font-size: 1.25rem;
+.logo {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
   font-weight: 800;
-  color: #123524;
-  text-decoration: none;
+  color: var(--color-navy);
+  letter-spacing: -0.02em;
+}
+
+.logo span {
+  color: var(--color-primary);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
-  list-style: none;
-  padding: 0;
+  gap: 24px;
 }
 
 .nav-links a {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  color: #1c2a22;
-  text-decoration: none;
+  color: var(--color-text);
 }
 
 .nav-links a:hover {
-  color: #2f6b4f;
-  text-decoration: underline;
+  color: var(--color-primary);
 }
 
-/* The page you are currently on is underlined in the navbar */
-.nav-links .active {
-  color: #123524;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: #f5b301;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
-}
-
-/* The Contact link is styled as a button (two classes on one selector) */
-.nav-links .nav-button {
-  background-color: #123524;
+.nav-links .nav-cta {
+  background-color: var(--color-primary);
   color: #ffffff;
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: 8px;
+  font-weight: 600;
 }
 
-.nav-links .nav-button.active {
-  background-color: #f5b301;
-  color: #123524;
-  text-decoration: none;
-}
-
-.nav-links .nav-button:hover {
-  background-color: #2f6b4f;
+.nav-links .nav-cta:hover {
+  background-color: var(--color-primary-dark);
   color: #ffffff;
-  text-decoration: none;
 }
 
-
-/* ---------- 5. Hero ---------- */
+/* =========================================================
+   ID Selector: Hero Section (CSS Grid + Flexbox)
+   ========================================================= */
 #hero {
-  background-color: #123524;
-  color: #f2f5ee;
-  padding: 88px 0 56px 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #e2e8f0;
+  padding: 88px 0;
 }
 
-.hero-inner {
-  position: relative;      /* the monogram is positioned against this box */
+.hero-wrapper {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  background-color: rgba(37, 99, 235, 0.25);
+  color: #bfdbfe;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 18px;
 }
 
 #hero h1 {
-  color: #f2f5ee;
-  font-size: 10.5rem;       /* made smaller on phones, see section 8 */
+  color: #ffffff;
+  font-size: 2.8rem;
   font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  margin-bottom: 36px;
-}
-
-/* Marigold tile with initials, pinned to the top-right corner of the hero */
-.monogram {
-  position: absolute;
-  top: 0;
-  right: 28px;
-  width: 190px;
-  height: 230px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 16px 20px;
-  background-color: #f5b301;
-  color: #123524;
-  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  font-size: 4rem;
-  font-weight: 800;
-  line-height: 1;
-  border-radius: 6px;
-  object-fit: cover;       /* only matters if you swap in a photo */
-  transform: rotate(4deg);
-}
-
-.hero-intro {
-  max-width: 560px;
-  font-size: 1.3rem;
-  line-height: 1.5;
-  margin-bottom: 32px;
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 72px;
-}
-
-.button {
-  display: inline-block;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid #f5b301;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.button-solid {
-  background-color: #f5b301;
-  color: #123524;
-}
-
-.button-solid:hover {
-  background-color: #f2f5ee;
-  border-color: #f2f5ee;
-  color: #123524;
-}
-
-.button-outline {
-  background-color: transparent;
-  color: #f2f5ee;
-}
-
-.button-outline:hover {
-  background-color: #f5b301;
-  color: #123524;
-}
-
-/* Three quick facts in a row along the bottom of the hero */
-.facts {
-  display: flex;
-  gap: 48px;
-  margin: 0;
-  padding-top: 24px;
-  border-top: 1px solid rgba(242, 245, 238, 0.25);
-}
-
-.fact dt {
-  font-size: 0.9rem;
-  color: #f5b301;
-  margin-bottom: 2px;
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: 500;
-}
-
-
-/* Green banner at the top of the Experience and Education pages */
-.page-banner {
-  background-color: #123524;
-  color: #f2f5ee;
-  padding: 72px 0 56px 0;
-}
-
-.page-banner h1 {
-  color: #f2f5ee;
-  font-size: 6.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   margin-bottom: 16px;
 }
 
-.page-banner p {
+.hero-subtitle {
+  font-size: 1.05rem;
+  color: #cbd5e1;
+  margin-bottom: 28px;
   max-width: 560px;
-  font-size: 1.2rem;
-  margin: 0;
 }
 
-/* "Next page" button at the bottom of each page */
-.next-page {
-  margin: 40px 0 0 0;
+.hero-subtitle strong {
+  color: #ffffff;
 }
 
-.next-page-center {
-  margin-top: 64px;
-}
-
-.button-dark {
-  background-color: #123524;
-  border-color: #123524;
-  color: #f2f5ee;
-}
-
-.button-dark:hover {
-  background-color: #f5b301;
-  border-color: #f5b301;
-  color: #123524;
-}
-
-
-/* ---------- 6. Sections ---------- */
-.section {
-  padding: 96px 0;
-  scroll-margin-top: 68px;   /* so the sticky navbar doesn't cover the title */
-}
-
-.section-tinted {
-  background-color: #e4ebdf;
-}
-
-.lead {
-  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  font-size: 1.7rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: #123524;
-  margin-bottom: 1.5rem;
-}
-
-/* Skills: three columns, each with a green rule on top */
-.skill-groups {
+.hero-actions {
   display: flex;
-  gap: 32px;
-  max-width: none;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
-.skill-group {
-  flex: 1;                 /* three equal columns */
-  border-top: 4px solid #2f6b4f;
-  padding-top: 16px;
-}
-
-.skill-group h3 {
-  margin-bottom: 12px;
-}
-
-.skill-group ul {
-  list-style: none;
-  padding: 0;
-}
-
-.skill-group li {
-  padding: 7px 0;
-  border-bottom: 1px solid rgba(18, 53, 36, 0.14);
-}
-
-/* Experience and education entries: date on the left, details on the right */
-.entry {
-  display: flex;
-  gap: 24px;
-  padding: 28px 0;
-  border-top: 1px solid rgba(18, 53, 36, 0.18);
-}
-
-.entry:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-
-.entry-date {
-  width: 150px;
-  flex-shrink: 0;
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
   font-weight: 600;
-  color: #2f6b4f;
-  margin: 0;
+  font-size: 0.95rem;
 }
 
-.entry-detail {
-  flex: 1;
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
 }
 
-.entry-place {
-  margin: 4px 0 10px 0;
-  color: #2f6b4f;
-  font-weight: 500;
+.btn-primary:hover {
+  background-color: var(--color-primary-dark);
+  transform: translateY(-2px);
 }
 
-.entry-detail li {
+.btn-outline {
+  border: 1.5px solid #94a3b8;
+  color: #ffffff;
+}
+
+.btn-outline:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn-light {
+  background-color: #ffffff;
+  color: var(--color-navy);
+}
+
+.btn-light:hover {
+  background-color: #e2e8f0;
+  transform: translateY(-2px);
+}
+
+/* Hero Profile Summary Card */
+.hero-card {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-align: center;
+}
+
+.avatar-circle {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+}
+
+.hero-card h3 {
+  color: #ffffff;
+  font-size: 1.25rem;
   margin-bottom: 4px;
 }
 
-.score {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 10px;
-  background-color: #123524;
-  color: #f2f5ee;
-  border-radius: 999px;
+.hero-location {
+  color: #93c5fd;
   font-size: 0.9rem;
+  margin-bottom: 18px;
 }
 
-/* Yellow marker on every blank that still needs real details.
-   Delete the <span class="todo"> tags in index.html once filled in. */
-.todo {
-  background-color: #ffe9a3;
-  color: #5a4300;
-  padding: 0 4px;
-  border-bottom: 2px dashed #f5b301;
+.quick-facts {
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
 }
 
-
-/* ---------- 7. Contact and footer ---------- */
-#contact {
-  background-color: #123524;
-  color: #f2f5ee;
-  padding: 104px 0;
-  min-height: 70vh;        /* fills the screen on the Contact page */
+/* =========================================================
+   About Section
+   ========================================================= */
+.about-card p + p {
+  margin-top: 14px;
 }
 
-#contact h1 {
-  color: #f5b301;
-  font-size: 6.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  margin-bottom: 24px;
+/* =========================================================
+   Education Timeline (Relative & Absolute Positioning)
+   ========================================================= */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.contact-text {
-  max-width: 520px;
-  font-size: 1.2rem;
-  margin-bottom: 28px;
+.timeline-item {
+  position: relative;
+  padding-left: 34px;
+  border-left: 4px solid var(--color-primary);
 }
 
-.email-link {
-  display: inline-block;
-  font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: #f2f5ee;
-  overflow-wrap: anywhere;
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 32px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  border: 3px solid #ffffff;
 }
 
-.email-link:hover {
-  color: #f5b301;
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
 }
 
-.social-links {
+.institution {
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.date-pill {
+  background-color: var(--color-accent-soft);
+  color: var(--color-primary-dark);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.timeline-desc {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+/* =========================================================
+   Skills Grid & Flexbox Tags
+   ========================================================= */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.skill-group h3 {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+
+.skill-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
-  list-style: none;
-  padding: 0;
-  margin-top: 44px;
+  gap: 10px;
 }
 
-.social-links a {
-  color: #f2f5ee;
+.tag {
+  background-color: var(--color-accent-soft);
+  color: var(--color-primary-dark);
+  border: 1px solid #bfdbfe;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
   font-weight: 500;
 }
 
-.social-links a:hover {
-  color: #f5b301;
+/* =========================================================
+   Projects Section (3-Column Responsive Grid)
+   ========================================================= */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
 }
 
-footer {
-  background-color: #0c2418;
-  color: rgba(242, 245, 238, 0.75);
-  font-size: 0.95rem;
-  padding: 22px 0;
-}
-
-.footer-inner {
+.project-card {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 8px 24px;
 }
 
-footer p {
-  margin: 0;
+.project-tag {
+  display: inline-block;
+  align-self: flex-start;
+  background-color: var(--color-accent-soft);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 12px;
 }
 
-footer a {
-  color: #f5b301;
+.project-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 10px;
 }
 
-footer a:hover {
-  color: #f2f5ee;
+.project-card p {
+  font-size: 0.93rem;
+  color: var(--color-muted);
 }
 
+.project-tech {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-navy) !important;
+}
 
-/* ---------- 8. Smaller screens ---------- */
+/* =========================================================
+   Contact Box & Footer
+   ========================================================= */
+.contact-box {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.contact-box h2 {
+  color: #ffffff;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.contact-box p {
+  color: #cbd5e1;
+  max-width: 540px;
+  margin: 0 auto 24px;
+}
+
+.contact-links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.back-to-top {
+  color: #93c5fd;
+  font-weight: 500;
+}
+
+.back-to-top:hover {
+  color: #ffffff;
+}
+
+/* =========================================================
+   Responsive Design (Tablet & Mobile)
+   ========================================================= */
 @media (max-width: 860px) {
-  /* Stack the section title above its content */
-  .section-grid {
-    flex-direction: column;
-    gap: 24px;
+  .hero-wrapper,
+  .skills-grid,
+  .cards-grid {
+    grid-template-columns: 1fr;
   }
 
-  .section-grid h2 {
-    width: auto;
-    position: static;
-  }
-
-  .section-body {
-    width: 100%;
-  }
-
-  /* Smaller headline sizes for tablets */
   #hero h1 {
-    font-size: 6rem;
-  }
-
-  .page-banner h1,
-  #contact h1 {
-    font-size: 4.5rem;
-  }
-
-  .section {
-    padding: 64px 0;
-  }
-
-  .skill-groups {
-    flex-direction: column;
-  }
-
-  /* Smaller monogram that sits in the normal flow above the name */
-  .monogram {
-    position: static;
-    width: 84px;
-    height: 100px;
-    font-size: 2rem;
-    padding: 8px 10px;
-    margin-bottom: 28px;
-    transform: rotate(-4deg);
-  }
-
-  #hero {
-    padding: 48px 0 40px 0;
-  }
-
-  .facts {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .button-row {
-    margin-bottom: 48px;
-  }
-}
-
-@media (max-width: 620px) {
-  body {
-    font-size: 17px;
-  }
-
-  /* Navbar: name on one line, links on a second line */
-  .navbar {
-    flex-direction: column;
-    align-items: flex-start;
-    height: auto;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    gap: 6px;
+    font-size: 2.15rem;
   }
 
   .nav-links {
-    flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 14px;
   }
 
-  .nav-links a {
-    font-size: 0.95rem;
-  }
-
-  .nav-links .nav-button {
-    padding: 4px 12px;
-  }
-
-  .section,
-  #contact {
-    scroll-margin-top: 96px;
-  }
-
-  .entry {
+  .timeline-header {
     flex-direction: column;
-    gap: 6px;
-  }
-
-  .entry-date {
-    width: auto;
-  }
-
-  /* Smaller headline sizes for phones */
-  #hero h1 {
-    font-size: 4rem;
-  }
-
-  .page-banner h1,
-  #contact h1 {
-    font-size: 3rem;
-  }
-
-  .email-link {
-    font-size: 1.3rem;
-  }
-}
-
-/* Respect people who turn animations off on their device */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .button {
-    transition: none;
+    gap: 8px;
   }
 }
